@@ -8,16 +8,8 @@ namespace Gameplay.Combat
 {
     public class Movement : MonoBehaviour
     {
+        [SerializeField] private Unit unit;
         [SerializeField, Min(0.01f)] private float maxSpeed = 1.25f;
-        
-        [SerializeField] private int energy;
-        [SerializeField] private int maxEnergy;
-        [SerializeField] private int maxMovement = 5;
-
-        public int MaxMovement => maxMovement;
-        public int Energy => energy;
-        public int MaxEnergy => maxEnergy;
-        public int AvailableMovement => Mathf.Min(maxMovement, Mathf.Max(0, energy));
 
         void OnDestroy()
         {
@@ -31,6 +23,7 @@ namespace Gameplay.Combat
         public void MoveToPath(IReadOnlyList<Vector3> positions)
         {
             LeanTween.cancel(gameObject);
+            
             if (positions == null || positions.Count == 0)
                 return;
 
@@ -42,7 +35,7 @@ namespace Gameplay.Combat
 
         private void MoveToPathSegment(IReadOnlyList<Vector3> positions, int index)
         {
-            if (index >= positions.Count || energy <= 0)
+            if (index >= positions.Count || unit.Energy <= 0)
                 return;
 
             Vector3 target = positions[index];
@@ -53,7 +46,7 @@ namespace Gameplay.Combat
                 return;
             }
 
-            energy--;
+            unit.ConsumeEnergy(1);
             float segmentDuration = segmentDistance / maxSpeed;
             LeanTween.move(gameObject, target, segmentDuration)
                 .setOnComplete(() =>

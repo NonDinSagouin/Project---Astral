@@ -7,6 +7,7 @@ namespace Gameplay.Combat.Grid
     {
         // ----- Private Properties -------------------------
         [SerializeField] private Movement movement;
+        [SerializeField] private Unit unit;
 
         [SerializeField] private bool isObstacle;
         [SerializeField] private bool isStatic;
@@ -18,9 +19,7 @@ namespace Gameplay.Combat.Grid
         public bool IsStatic => isStatic;
         public Cell CurrentCell => currentCell;
 
-        public int MaxEnergy => movement != null ? movement.MaxEnergy : 0;
-        public int MaxMovement => movement != null ? movement.MaxMovement : 0;
-        public int AvailableMovement => movement != null ? movement.AvailableMovement : 0;
+        public Unit Unit => unit;
 
         /// <summary>
         /// Définit la cellule actuelle de l'occupant.
@@ -53,7 +52,7 @@ namespace Gameplay.Combat.Grid
             }
 
             // Calcul du chemin vers la cellule cible.
-            List<Cell> path = pathfinder.FindPath(currentCell, cell, AvailableMovement);
+            List<Cell> path = pathfinder.FindPath(currentCell, cell, unit.Energy);
             if (path == null) return;
 
             // Conversion du chemin en positions dans le monde.

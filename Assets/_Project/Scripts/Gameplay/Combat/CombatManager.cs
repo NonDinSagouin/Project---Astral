@@ -4,6 +4,8 @@ using TMPro;
 using Core;
 using Core.Event;
 using Gameplay.Combat.Grid;
+using UnityEngine.UI;
+using System;
 
 namespace Gameplay.Combat
 {
@@ -11,9 +13,13 @@ namespace Gameplay.Combat
     {
         [SerializeField] private GridManager gridManager;
         [SerializeField] private CellOccupant occupantSelected;
+        [SerializeField] private Unit unitSelected;
 
+        [SerializeField] private GameObject infoSelectedPanel;
+        [SerializeField] private Image spriteUnitAvatarImage;
         [SerializeField] private TextMeshProUGUI selectedCellText;
         [SerializeField] private TextMeshProUGUI energyCellText;
+        [SerializeField] private TextMeshProUGUI attackCellText;
 
         void Start()
         {
@@ -60,11 +66,14 @@ namespace Gameplay.Combat
             gridManager.Reachability.ClearReachableCells();
             // Met à jour l'occupant sélectionné et nettoie le chemin de prévisualisation.
             gridManager.Pathfinder.ClearPreviewPath();
+
+            // Met à jour l'occupant sélectionné et l'unité correspondante.
             occupantSelected = newOccupant;
+            unitSelected = occupantSelected != null ? occupantSelected.Unit : null;
 
             // Calcule les cellules atteignables à partir de la cellule du nouvel occupant avec une portée de 4.
             if (occupantSelected != null && occupantSelected.CurrentCell != null)
-                gridManager.Reachability.Compute(occupantSelected.CurrentCell, occupantSelected.AvailableMovement);
+                gridManager.Reachability.Compute(occupantSelected.CurrentCell, unitSelected.Energy);
 
             UpdateDisplay();
         }
@@ -91,7 +100,7 @@ namespace Gameplay.Combat
             }
 
             // Cherche le chemin entre la cellule actuelle de l'occupant et la cellule de destination.
-            var path = gridManager.Pathfinder.FindPath(occupantSelected.CurrentCell, destination, occupantSelected.AvailableMovement);
+            var path = gridManager.Pathfinder.FindPath(occupantSelected.CurrentCell, destination, unitSelected.Energy);
             if (path == null)
             {
                 gridManager.Pathfinder.ClearPreviewPath();
@@ -110,12 +119,26 @@ namespace Gameplay.Combat
         {
             string selectedText = "None";
             string energyText = "None/None";
+            Sprite sprite = null;
+            string attackText = "None";
 
-            if (occupantSelected != null) selectedText = occupantSelected.name;
-            if (occupantSelected != null) energyText = $"{occupantSelected.AvailableMovement}/{occupantSelected.MaxEnergy}";
+            if (occupantSelected != null) selectedText = unitSelected.UnitName;
+            if (unitSelected != null) energyText = $"{unitSelected.Energy}/{unitSelected.MaxEnergy}";
+            if (unitSelected != null) sprite = unitSelected.SpriteAvatar;
+            if (unitSelected != null) attackText = unitSelected.AttackDamage.ToString();
+
+            if (occupantSelected == null)
+            {
+                infoSelectedPanel.SetActive(false);
+                return;
+            }
+            
+            infoSelectedPanel.SetActive(true);
 
             selectedCellText.text = selectedText;
             energyCellText.text = energyText;
+            spriteUnitAvatarImage.sprite = sprite;
+            attackCellText.text = attackText;
         }
     }
 }

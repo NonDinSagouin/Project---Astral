@@ -1,0 +1,12 @@
+{
+    "languages": [ "En", "Fr" ],
+    "table": [
+        {
+            "key": "lancer.name.value",
+            "values": [
+                { "key": "En", "value": "Lancer" },
+                { "key": "Fr", "value": "Lancier" }
+            ]
+        }
+    ]
+}
