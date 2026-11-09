@@ -7,16 +7,19 @@ namespace Gameplay.Combat.Grid
     {
         // ----- Private Properties -------------------------
         [SerializeField] private Movement movement;
+
         [SerializeField] private bool isObstacle;
+        [SerializeField] private bool isStatic;
 
         private Cell currentCell;
 
         // ----- Public Properties -------------------------
         public bool IsObstacle => isObstacle;
+        public bool IsStatic => isStatic;
         public Cell CurrentCell => currentCell;
 
-        public int MaxEnergy => movement.MaxEnergy;
-        public int MaxMovement => movement.MaxMovement;
+        public int MaxEnergy => movement != null ? movement.MaxEnergy : 0;
+        public int MaxMovement => movement != null ? movement.MaxMovement : 0;
         public int AvailableMovement => movement != null ? movement.AvailableMovement : 0;
 
         /// <summary>
@@ -35,6 +38,12 @@ namespace Gameplay.Combat.Grid
         /// <param name="pathfinder">Le pathfinder utilisé pour calculer le chemin.</param>
         public void MoveOccupantToCell(Cell cell, GridPathfinder pathfinder)
         {
+            if (isStatic)
+            {
+                Debug.LogWarning("Déplacement impossible pour un occupant statique.", this);
+                return;
+            }
+            
             if (cell == null) return;
 
             if (pathfinder == null || currentCell == null)
