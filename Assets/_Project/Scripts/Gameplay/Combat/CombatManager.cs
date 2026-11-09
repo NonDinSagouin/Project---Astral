@@ -13,6 +13,7 @@ namespace Gameplay.Combat
         [SerializeField] private CellOccupant occupantSelected;
 
         [SerializeField] private TextMeshProUGUI selectedCellText;
+        [SerializeField] private TextMeshProUGUI energyCellText;
 
         void Start()
         {
@@ -63,9 +64,9 @@ namespace Gameplay.Combat
 
             // Calcule les cellules atteignables à partir de la cellule du nouvel occupant avec une portée de 4.
             if (occupantSelected != null && occupantSelected.CurrentCell != null)
-                gridManager.Reachability.Compute(occupantSelected.CurrentCell, occupantSelected.MaxMovement);
+                gridManager.Reachability.Compute(occupantSelected.CurrentCell, occupantSelected.AvailableMovement);
 
-            selectedCellText.text = occupantSelected != null ? occupantSelected.name : "None";
+            UpdateDisplay();
         }
 
         /// <summary>
@@ -90,7 +91,7 @@ namespace Gameplay.Combat
             }
 
             // Cherche le chemin entre la cellule actuelle de l'occupant et la cellule de destination.
-            var path = gridManager.Pathfinder.FindPath(occupantSelected.CurrentCell, destination, occupantSelected.MaxMovement);
+            var path = gridManager.Pathfinder.FindPath(occupantSelected.CurrentCell, destination, occupantSelected.AvailableMovement);
             if (path == null)
             {
                 gridManager.Pathfinder.ClearPreviewPath();
@@ -100,6 +101,21 @@ namespace Gameplay.Combat
             // Ajoute la cellule actuelle de l'occupant au début du chemin et met à jour le chemin de prévisualisation.
             path.Insert(0, occupantSelected.CurrentCell);
             gridManager.Pathfinder.SetPreviewPath(path);
+        }
+
+        /// <summary>
+        /// Met à jour l'affichage des informations de l'occupant sélectionné et de son énergie disponible.
+        /// </summary>
+        private void UpdateDisplay()
+        {
+            string selectedText = "None";
+            string energyText = "None/None";
+
+            if (occupantSelected != null) selectedText = occupantSelected.name;
+            if (occupantSelected != null) energyText = $"{occupantSelected.AvailableMovement}/{occupantSelected.MaxEnergy}";
+
+            selectedCellText.text = selectedText;
+            energyCellText.text = energyText;
         }
     }
 }

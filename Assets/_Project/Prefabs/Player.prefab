@@ -200,3 +200,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Gameplay::Gameplay.Combat.Movement
   maxSpeed: 7
+  energy: 10
+  maxEnergy: 10
+  maxMovement: 10

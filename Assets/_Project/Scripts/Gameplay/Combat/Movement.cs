@@ -1,14 +1,23 @@
 using UnityEngine;
 using System.Collections.Generic;
 
+using Core;
+using Core.Event;
+
 namespace Gameplay.Combat
 {
     public class Movement : MonoBehaviour
     {
         [SerializeField, Min(0.01f)] private float maxSpeed = 1.25f;
-        [SerializeField] private int maxMovement = 2;
+        
+        [SerializeField] private int energy;
+        [SerializeField] private int maxEnergy;
+        [SerializeField] private int maxMovement = 5;
 
         public int MaxMovement => maxMovement;
+        public int Energy => energy;
+        public int MaxEnergy => maxEnergy;
+        public int AvailableMovement => Mathf.Min(maxMovement, Mathf.Max(0, energy));
 
         void OnDestroy()
         {
@@ -33,7 +42,7 @@ namespace Gameplay.Combat
 
         private void MoveToPathSegment(IReadOnlyList<Vector3> positions, int index)
         {
-            if (index >= positions.Count)
+            if (index >= positions.Count || energy <= 0)
                 return;
 
             Vector3 target = positions[index];
@@ -44,9 +53,14 @@ namespace Gameplay.Combat
                 return;
             }
 
+            energy--;
             float segmentDuration = segmentDistance / maxSpeed;
             LeanTween.move(gameObject, target, segmentDuration)
-                .setOnComplete(() => MoveToPathSegment(positions, index + 1));
+                .setOnComplete(() =>
+                {
+                    EventBus.Publish(new OnOccupantCellMoveEvent(transform.position, target));
+                    MoveToPathSegment(positions, index + 1);
+                });
         }
         
     }

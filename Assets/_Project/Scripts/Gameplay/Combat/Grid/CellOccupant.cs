@@ -15,7 +15,9 @@ namespace Gameplay.Combat.Grid
         public bool IsObstacle => isObstacle;
         public Cell CurrentCell => currentCell;
 
-        public int MaxMovement => movement != null ? movement.MaxMovement : 0;
+        public int MaxEnergy => movement.MaxEnergy;
+        public int MaxMovement => movement.MaxMovement;
+        public int AvailableMovement => movement != null ? movement.AvailableMovement : 0;
 
         /// <summary>
         /// Définit la cellule actuelle de l'occupant.
@@ -42,7 +44,7 @@ namespace Gameplay.Combat.Grid
             }
 
             // Calcul du chemin vers la cellule cible.
-            List<Cell> path = pathfinder.FindPath(currentCell, cell, MaxMovement);
+            List<Cell> path = pathfinder.FindPath(currentCell, cell, AvailableMovement);
             if (path == null) return;
 
             // Conversion du chemin en positions dans le monde.

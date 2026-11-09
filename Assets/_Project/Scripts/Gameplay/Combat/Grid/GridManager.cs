@@ -1,7 +1,7 @@
 using UnityEngine;
 using Core;
-using Core.Manager;
 using Core.Event;
+using Core.Manager;
 
 namespace Gameplay.Combat.Grid
 {
@@ -43,6 +43,8 @@ namespace Gameplay.Combat.Grid
         void Awake()
         {
             SetUpGrid();
+            SetCellOccupant();
+            
             pathfinder = new GridPathfinder(grid);
             reachability = new GridReachability(grid);
         }
@@ -50,6 +52,12 @@ namespace Gameplay.Combat.Grid
         void Start()
         {
             mouseManager = MouseManager.Instance;
+            EventBus.Subscribe<OnOccupantCellMoveEvent>(EventOccupantCellMove);
+        }
+
+        void OnDestroy()
+        {
+            EventBus.Unsubscribe<OnOccupantCellMoveEvent>(EventOccupantCellMove);
         }
 
         void Update()
@@ -144,8 +152,6 @@ namespace Gameplay.Combat.Grid
         {
             foreach (var cell in grid)
             {
-                SetCellOccupant(cell);
-
                 // Met à jour l'état de "atteignable" de la cellule.
                 cell.SetIsReachable(reachability != null && reachability.ReachableCells.Contains(cell));
 
@@ -161,26 +167,39 @@ namespace Gameplay.Combat.Grid
         /// Définit l'occupant de la cellule en fonction de la présence d'un collider à sa position.
         /// </summary>
         /// <param name="cell">La cellule dont l'occupant doit être défini.</param>
-        private void SetCellOccupant(Cell cell)
+        private void SetCellOccupant()
         {
-            // Vérifie s'il y a un occupant de cellule à la position de la cellule.
-            Collider2D CellCollider = Physics2D.OverlapBox(cell.WorldPosition, Vector2.one * collisionCheckSize, 0f);
-
-            if (CellCollider != null)
+            foreach (var cell in grid)
             {
-                CellOccupant occupant = CellCollider.GetComponent<CellOccupant>();
+                // Vérifie s'il y a un occupant de cellule à la position de la cellule.
+                Collider2D CellCollider = Physics2D.OverlapBox(cell.WorldPosition, Vector2.one * collisionCheckSize, 0f);
 
-                if (occupant == null) return;
-                if (occupant == cell.Occupant) return;
+                if (CellCollider != null)
+                {
+                    CellOccupant occupant = CellCollider.GetComponent<CellOccupant>();
 
-                cell.SetOccupant(occupant);
-                cell.SetIsObstacle(occupant.IsObstacle);
-                occupant.SetCurrentCell(cell);
-            }
-            else
-            {
-                cell.SetOccupant(null);
-                cell.SetIsObstacle(false);
+                    if (occupant == null)
+                    {
+                        cell.SetOccupant(null);
+                        cell.SetIsObstacle(false);
+                        continue;
+                    }
+
+                    if (occupant == cell.Occupant)
+                    {
+                        cell.SetIsObstacle(occupant.IsObstacle);
+                        continue;
+                    }
+
+                    cell.SetOccupant(occupant);
+                    cell.SetIsObstacle(occupant.IsObstacle);
+                    occupant.SetCurrentCell(cell);
+                }
+                else
+                {
+                    cell.SetOccupant(null);
+                    cell.SetIsObstacle(false);
+                }
             }
         }
 
@@ -199,6 +218,15 @@ namespace Gameplay.Combat.Grid
             return grid[x, y];
         }
         
+        /// <summary>
+        /// Gère l'événement de déplacement d'un occupant entre les cellules.
+        /// </summary>
+        /// <param name="evt">L'événement contenant les informations sur le déplacement de l'occupant.</param>
+        private void EventOccupantCellMove(OnOccupantCellMoveEvent evt)
+        {
+            SetCellOccupant();
+        }
+
         void OnDrawGizmos()
         {
             if (grid == null) return;
